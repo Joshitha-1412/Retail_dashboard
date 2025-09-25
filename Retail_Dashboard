@@ -1,0 +1,45 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv('retail_sales.csv')
+print(df.head())
+
+df.dropna(inplace=True)
+df['Date'] = pd.to_datetime(df['Date'])
+df['Month'] = df['Date'].dt.to_period('M')
+
+total_revenue = df['Revenue'].sum()
+total_units = df['Units Sold'].sum()
+print(f"Total Revenue: ₹{total_revenue:,.2f}")
+print(f"Total Units Sold: {total_units:,}")
+
+top_products = df.groupby('Product Name')['Units Sold'].sum().sort_values(ascending=False).head(5)
+print(top_products)
+
+monthly_revenue = df.groupby('Month')['Revenue'].sum()
+plt.figure(figsize=(10, 5))
+monthly_revenue.plot(kind='line', marker='o', color='green')
+plt.title('Monthly Revenue Trend')
+plt.xlabel('Month')
+plt.ylabel('Revenue')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+category_revenue = df.groupby('Product Category')['Revenue'].sum().sort_values()
+plt.figure(figsize=(8, 5))
+category_revenue.plot(kind='barh', color='skyblue')
+plt.title('Revenue by Product Category')
+plt.xlabel('Revenue')
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(6, 4))
+sns.heatmap(df[['Units Sold', 'Revenue', 'Discount Applied']].corr(), annot=True, cmap='coolwarm')
+plt.title('Correlation Matrix')
+plt.tight_layout()
+plt.show()
+
+df.to_csv('cleaned_retail_sales.csv', index=False)
+print("Cleaned data saved as 'cleaned_retail_sales.csv'")
